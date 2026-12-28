@@ -1,8 +1,8 @@
-# FactorForge architecture
+# QuantLabs architecture
 
 **Design version 1.0 · Proposed implementation · December 2026**
 
-FactorForge ranks publicly traded companies using financial statements and market data. It then tests how much each ranking depends on factor weights and financial assumptions. Researchers can run the same analysis from a Python package, a notebook or the FactorForge Studio web application.
+QuantLabs ranks publicly traded companies using financial statements and market data. It then tests how much each ranking depends on factor weights and financial assumptions. Researchers can run the same analysis from a Python package, a notebook or the QuantLabs Studio web application.
 
 This document defines the target architecture for implementation. The examples use synthetic companies. The team has selected the technology stack. The contracts, operating defaults and release gates below are proposed engineering decisions.
 
@@ -25,9 +25,9 @@ Use a single repository and an independently installable Python package. The API
 
 ```mermaid
 flowchart TD
-    U[Browser] --> W[FactorForge Studio - Next.js]
+    U[Browser] --> W[QuantLabs Studio - Next.js]
     W -->|HTTPS and JSON| A[FastAPI]
-    A -->|Interactive analysis| E[FactorForge Python package]
+    A -->|Interactive analysis| E[QuantLabs Python package]
     P[Python scripts and notebooks] --> E
     A -->|Publish job ID| R[Redis broker]
     R --> C[Celery workers]
@@ -60,10 +60,10 @@ Arrows show calls and data movement. FastAPI resolves a snapshot before submitti
 ## 3. Repository layout and dependencies
 
 ```text
-FactorForge/
+QuantLabs/
 ├── engine/
 │   ├── pyproject.toml
-│   ├── src/factorforge/
+│   ├── src/quantlabs/
 │   │   ├── contracts/       # Input, strategy and result types
 │   │   ├── data/            # Reader interface and optional DuckDB adapter
 │   │   ├── factors/         # Metric registry, transformations and scoring
@@ -219,7 +219,7 @@ Persist job states as `queued → running → succeeded | failed`. Reconcile sta
 
 Return stable error codes, a safe message, affected fields and a request ID. Use HTTP 422 for invalid inputs, 404 for unknown resources, 409 for an unfinished result or conflicting key, 429 for exhausted quotas and 503 for unavailable dependencies. A failed queue submission must remain recoverable.
 
-## 7. FactorForge Studio
+## 7. QuantLabs Studio
 
 All views share the selected universe, cutoff, snapshot and strategy. Show those values beside results. Separate editable controls from the last completed run. When settings change, mark existing results as stale and discard responses belonging to superseded requests.
 
